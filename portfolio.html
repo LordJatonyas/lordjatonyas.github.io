@@ -6,15 +6,53 @@
     <link rel="stylesheet" href="css/styles.css" type="text/css">
     <meta http-equiv="Content-Type" content="text/html;charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Apply the saved theme before the page content is painted, preventing a light/dark flash on navigation. -->
+    <script>
+        (function () {
+            try {
+                const stored = localStorage.getItem('theme');
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.dataset.theme = stored || (prefersDark ? 'dark' : 'light');
+            } catch (e) { /* Keep the stylesheet's default theme if storage is unavailable. */ }
+        })();
+    </script>
+<style>
+/* Compact analytics module; all rules are scoped to preserve the original site. */
+.portfolio-analytics{margin:1.15rem 0 1.5rem}
+.portfolio-analytics .pa-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:0 0 8px}
+.portfolio-analytics .pa-stat,.portfolio-analytics .pa-panel{border:1px solid var(--border-color,rgba(128,128,128,.25));border-radius:8px;background:var(--card-bg,rgba(128,128,128,.035));min-width:0}
+.portfolio-analytics .pa-stat{padding:8px 10px}
+.portfolio-analytics .pa-label{font-size:.68rem;opacity:.72;line-height:1.2}
+.portfolio-analytics .pa-value{font-size:1.12rem;font-weight:600;line-height:1.25;margin-top:3px;font-variant-numeric:tabular-nums}
+.portfolio-analytics .pa-note{font-size:.62rem;opacity:.62;margin-top:1px;line-height:1.2}
+.portfolio-analytics .pa-panel{overflow:hidden}
+.portfolio-analytics .pa-panel-head{padding:8px 11px 0;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.portfolio-analytics .pa-panel-sub,.portfolio-analytics .pa-status{font-size:.66rem;opacity:.68}
+.portfolio-analytics .pa-chart-wrap{padding:0 8px 0}
+.portfolio-analytics #pa-comparison-chart{display:block;width:100%;height:185px}
+.portfolio-analytics #pa-comparison-chart text{fill:currentColor;font-size:11px;opacity:.72}
+.portfolio-analytics #pa-comparison-chart .pa-grid{stroke:currentColor;opacity:.13;stroke-dasharray:3 4}
+.portfolio-analytics .pa-legend{display:flex;gap:16px;flex-wrap:wrap;padding:0 12px 7px;font-size:.68rem;opacity:.8}
+.portfolio-analytics .pa-legend span{display:inline-flex;align-items:center;gap:5px}
+.portfolio-analytics .pa-key{display:inline-block;width:15px;height:3px;border-radius:3px;background:var(--accent-color,#478b69)}
+.portfolio-analytics .pa-key.benchmark{background:#8b91a1}
+.portfolio-analytics .pa-stats{margin-top:8px}
+.portfolio-description{font-size:.76rem;line-height:1.45;opacity:.62;margin:.65rem 0 0}
+@media(max-width:760px){.portfolio-analytics .pa-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.portfolio-analytics #pa-comparison-chart{height:175px}}
+@media(max-width:480px){.portfolio-analytics .pa-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.portfolio-analytics .pa-stat{padding:8px}.portfolio-analytics .pa-value{font-size:1.02rem}.portfolio-analytics .pa-panel-head{padding:8px 9px 0}}
+</style>
 </head>
 
 <body>
+    <script>
+        document.body.dataset.theme = document.documentElement.dataset.theme || 'light';
+    </script>
     <header>
         <h1 class="site-title">LordJatonyas</h1>
         <nav>
             <a href="index.html">Home</a>
             <a href="portfolio.html">Portfolio</a>
-            <a href="https://substack.com/@lordjatonyas" target="_blank">Substack</a>
+            <a href="https://substack.com/@adunaim" target="_blank">Substack</a>
             <a href="https://x.com/lordjatonyas" target="_blank">X</a>
             <a href="https://www.linkedin.com/in/lee-chih-jung/" target="_blank">LinkedIn</a>
             <button class="theme-toggle" type="button" aria-label="Toggle theme">
@@ -44,9 +82,22 @@
     </header>
 
     <main>
-        <h2>Portfolio</h2>
+        <section class="portfolio-analytics" aria-label="Portfolio performance chart and statistics">
+            <section class="pa-panel" aria-label="Portfolio and S&amp;P 500 total-return comparison">
+                <div class="pa-panel-head"><span class="pa-panel-sub">Growth of $100 · dividends reinvested</span><span class="pa-status" id="pa-benchmark-status">Loading…</span></div>
+                <div class="pa-chart-wrap"><svg id="pa-comparison-chart" viewBox="0 0 900 230" role="img" aria-label="Growth of 100 dollars in the portfolio compared with the S&P 500 total return index"></svg></div>
+                <div class="pa-legend"><span><i class="pa-key"></i>Portfolio</span><span><i class="pa-key benchmark"></i>S&amp;P 500 total return</span></div>
+            </section>
+            <div class="pa-stats" aria-label="Performance statistics">
+                <article class="pa-stat"><div class="pa-label">Annualized return</div><div class="pa-value" id="pa-annual-return">—</div></article>
+                <article class="pa-stat"><div class="pa-label">Sharpe ratio</div><div class="pa-value" id="pa-sharpe">—</div></article>
+                <article class="pa-stat"><div class="pa-label">Std. deviation</div><div class="pa-value" id="pa-volatility">—</div></article>
+                <article class="pa-stat"><div class="pa-label">Max drawdown</div><div class="pa-value" id="pa-drawdown">—</div></article>
+                <article class="pa-stat"><div class="pa-label">Sortino ratio</div><div class="pa-value" id="pa-sortino">—</div></article>
+                <article class="pa-stat"><div class="pa-label">S&amp;P 500 corr.</div><div class="pa-value" id="pa-correlation">—</div></article>
+            </div>
+        </section>
 
-        <p>The table below shows my personal investment portfolio performance (P&L ratio measured in TWR). I started in early 2021, was largely passive from 2022 to 2024, and became active from early 2025.</p>
         <p class="table-caption" id="returns-caption">Gross Returns (%)</p>
         <div class="table-scroll">
         <table class="returns-table" aria-labelledby="returns-caption">
@@ -185,7 +236,71 @@
             </tbody>
         </table>
         </div>
+        <p class="portfolio-description">The table above shows my personal investment portfolio performance (P&amp;L ratio measured in TWR). I started in early 2021, was largely passive from 2022 to 2024, and became active from early 2025.</p>
     </main>
+
+
+    <script>
+    (function(){
+      const portfolio=[0.92,1.95,-3.89,2.65,-3.08,3.52,1.82,-1.93,-5.03,-3.27,2.72,-1.46,3.33,-1.19,5.64,-14.86,7.47,-4.73,-10.20,8.54,8.21,-1.12,3.95,-4.61,16.86,1.96,2.86,3.16,11.81,-5.29,-9.83,-6.14,9.16,1.75,-0.66,3.31,4.38,-1.00,1.60,-2.28,1.55,-4.87,1.72,-3.82,1.25,6.96,-1.62,1.33,-2.48,-2.71,12.56,6.99,4.94,2.36,4.53,7.04,-5.56,4.12,9.04,0.45,-5.25,19.69,16.83,6.73,-7.83,1.15,7.45,-2.26].map(x=>x/100);
+      const status=document.getElementById('pa-benchmark-status');
+      const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+      const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+      const variance=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1);};
+      const covariance=(a,b)=>{const ma=mean(a),mb=mean(b);return a.reduce((s,x,i)=>s+(x-ma)*(b[i]-mb),0)/(a.length-1);};
+      const pct=x=>(x>=0?'+':'')+(100*x).toFixed(1)+'%';
+      const num=x=>Number.isFinite(x)?x.toFixed(2):'—';
+      function monthKey(ts){const d=new Date(ts*1000);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');}
+      async function getJson(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
+      async function getText(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.text();}
+      function draw(port,bench){
+        const svg=document.getElementById('pa-comparison-chart');svg.replaceChildren();
+        const ns='http://www.w3.org/2000/svg',W=900,H=230,L=55,R=16,T=12,B=28;
+        const p=[100],b=[100];port.forEach((r,i)=>{p.push(p[i]*(1+r));b.push(b[i]*(1+bench[i]));});
+        const all=p.concat(b),lo=Math.floor(Math.min(...all)/25)*25,hi=Math.ceil(Math.max(...all)/25)*25;
+        const x=i=>L+i/(p.length-1)*(W-L-R),y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+        const add=(tag,attrs)=>{const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));svg.appendChild(el);return el;};
+        [lo,(lo+hi)/2,hi].forEach(v=>{add('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),class:'pa-grid'});const t=add('text',{x:L-8,y:y(v)+4,'text-anchor':'end'});t.textContent='$'+Math.round(v);});
+        const line=(vals,color,width)=>add('polyline',{points:vals.map((v,i)=>x(i)+','+y(v)).join(' '),fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round'});
+        line(p,'var(--accent-color,#478b69)',2.8);line(b,'#8b91a1',2.5);
+        [['Mar 2021',0],['2022',10],['2023',22],['2024',34],['2025',46],['2026',58],['Oct 2026',68]].forEach(([label,i])=>{const t=add('text',{x:x(i),y:H-7,'text-anchor':i===0?'start':i===68?'end':'middle'});t.textContent=label;});
+      }
+      function parseCsv(text){return text.trim().split(/\r?\n/).slice(1).map(line=>line.split(',')).filter(c=>c.length>=2);}
+      async function load(){
+        try{
+          // Yahoo Finance's ^SP500TR is the S&P 500 total-return index (dividends reinvested).
+          const period1=Math.floor(Date.UTC(2021,0,1)/1000),period2=Math.floor(Date.UTC(2026,11,1)/1000);
+          let yahoo;
+          try{yahoo=await getJson('https://query1.finance.yahoo.com/v8/finance/chart/%5ESP500TR?period1='+period1+'&period2='+period2+'&interval=1mo&events=history');}
+          catch(e){yahoo=await getJson('https://query2.finance.yahoo.com/v8/finance/chart/%5ESP500TR?period1='+period1+'&period2='+period2+'&interval=1mo&events=history');}
+          const result=yahoo.chart&&yahoo.chart.result&&yahoo.chart.result[0];if(!result)throw Error('S&P total-return feed returned no data');
+          const closes=result.indicators.quote[0].close,dates=result.timestamp,levels=new Map();
+          dates.forEach((t,i)=>{if(Number.isFinite(closes[i]))levels.set(monthKey(t),closes[i]);});
+          const rfCsv=await getText('https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS3MO');
+          const rf=new Map();parseCsv(rfCsv).forEach(c=>{if(/^\d{4}-\d{2}-\d{2}$/.test(c[0])&&c[1]&&c[1]!=='.'){const k=c[0].slice(0,7);if(!rf.has(k))rf.set(k,[]);rf.get(k).push(Number(c[1]));}});
+          const bench=[],riskFree=[];
+          for(let i=0;i<portfolio.length;i++){
+            const monthIndex=2+i,year=2021+Math.floor(monthIndex/12),month=monthIndex%12+1,key=year+'-'+String(month).padStart(2,'0');
+            const prevDate=new Date(Date.UTC(year,month-2,1)),prevKey=prevDate.getUTCFullYear()+'-'+String(prevDate.getUTCMonth()+1).padStart(2,'0');
+            const close=levels.get(key),prev=levels.get(prevKey),yields=rf.get(key);
+            if(!Number.isFinite(close)||!Number.isFinite(prev)||!yields||!yields.length)throw Error('Missing matched observations for '+key);
+            bench.push(close/prev-1);riskFree.push(mean(yields)/1200);
+          }
+          const exP=portfolio.map((v,i)=>v-riskFree[i]),exB=bench.map((v,i)=>v-riskFree[i]);
+          const vp=variance(exP),vb=variance(exB),cov=covariance(exP,exB),corr=covariance(portfolio,bench)/Math.sqrt(variance(portfolio)*variance(bench));
+          const sharpe=mean(exP)/Math.sqrt(vp)*Math.sqrt(12);
+          const down=Math.sqrt(exP.reduce((s,v)=>s+Math.min(0,v)**2,0)/exP.length),sortino=mean(exP)/down*Math.sqrt(12);
+          const growth=[100];portfolio.forEach((r,i)=>growth.push(growth[i]*(1+r)));
+          let peak=100,maxDd=0;growth.forEach(v=>{peak=Math.max(peak,v);maxDd=Math.min(maxDd,v/peak-1);});
+          const totalP=growth[growth.length-1]/100-1,annualP=(1+totalP)**(12/portfolio.length)-1;
+          set('pa-annual-return',pct(annualP));set('pa-sharpe',num(sharpe));set('pa-sortino',num(sortino));set('pa-volatility',(Math.sqrt(variance(portfolio))*Math.sqrt(12)*100).toFixed(1)+'%');set('pa-drawdown',pct(maxDd));
+          set('pa-correlation',num(corr));
+          draw(portfolio,bench);status.textContent='Total-return data loaded · 68 months';
+        }catch(err){status.textContent='Data unavailable — open via your hosted website';console.error('Portfolio benchmark data:',err);}
+      }
+      load();
+    })();
+    </script>
 
     <script>
         (function () {
