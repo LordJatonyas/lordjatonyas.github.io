@@ -122,7 +122,7 @@ body main.portfolio-main .table-scroll { overflow-x: auto; min-width: 0; -webkit
     <main class="portfolio-main">
         <section class="portfolio-analytics" aria-label="Portfolio performance chart">
             <section class="pa-panel" aria-label="Portfolio growth chart">
-                <div class="pa-panel-head"><span class="pa-panel-sub">Growth of $100</span><span class="pa-status" id="pa-benchmark-status">March 2021 – October 2026</span></div>
+                <div class="pa-panel-head"><span class="pa-panel-sub">Growth of $100</span><span class="pa-status" id="pa-benchmark-status">Mar 2021 – Nov 2026</span></div>
                 <div class="pa-chart-wrap"><svg id="pa-comparison-chart" viewBox="0 0 900 230" role="img" aria-label="Growth of 100 dollars invested in the portfolio"></svg><div class="pa-tooltip" hidden></div></div>
                 <div class="pa-footer"><div class="pa-legend"><span><i class="pa-key"></i>Portfolio</span></div><div class="pa-total"><div class="pa-total-label">Total return since inception</div><div class="pa-total-value" id="pa-total-value"></div></div></div>
             </section>
@@ -258,10 +258,10 @@ body main.portfolio-main .table-scroll { overflow-x: auto; min-width: 0; -webkit
                     <td>+1.15</td>
                     <td>+7.45</td>
                     <td>-2.26</td>
+                    <td>-0.27</td>
                     <td>&mdash;</td>
-                    <td>&mdash;</td>
-                    <td>+51.65</td>
-                    <td>+154.59</td>
+                    <td>+51.24</td>
+                    <td>+153.91</td>
                 </tr>
             </tbody>
         </table>
@@ -285,7 +285,7 @@ body main.portfolio-main .table-scroll { overflow-x: auto; min-width: 0; -webkit
         '2023-01','2023-02','2023-03','2023-04','2023-05','2023-06','2023-07','2023-08','2023-09','2023-10','2023-11','2023-12',
         '2024-01','2024-02','2024-03','2024-04','2024-05','2024-06','2024-07','2024-08','2024-09','2024-10','2024-11','2024-12',
         '2025-01','2025-02','2025-03','2025-04','2025-05','2025-06','2025-07','2025-08','2025-09','2025-10','2025-11','2025-12',
-        '2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10'
+        '2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11'
       ];
       // Gross monthly portfolio returns (%), transcribed from the table above.
       const portfolioPct = [
@@ -294,7 +294,7 @@ body main.portfolio-main .table-scroll { overflow-x: auto; min-width: 0; -webkit
         3.95,-4.61,16.86,1.96,2.86,3.16,11.81,-5.29,-9.83,-6.14,9.16,1.75,
         -0.66,3.31,4.38,-1.00,1.60,-2.28,1.55,-4.87,1.72,-3.82,1.25,6.96,
         -1.62,1.33,-2.48,-2.71,12.56,6.99,4.94,2.36,4.53,7.04,-5.56,4.12,
-        9.04,0.45,-5.25,19.69,16.83,6.73,-7.83,1.15,7.45,-2.26
+        9.04,0.45,-5.25,19.69,16.83,6.73,-7.83,1.15,7.45,-2.26,-0.27
       ];
       // Compounded portfolio growth, starting at $100. No external data requests.
       const growth=[100];
@@ -324,7 +324,7 @@ body main.portfolio-main .table-scroll { overflow-x: auto; min-width: 0; -webkit
         const add=(tag,attrs)=>{const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));svg.appendChild(el);return el;};
         [low,(low+high)/2,high].forEach(v=>{add('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),class:'pa-grid'});const t=add('text',{x:L-9,y:y(v)+4,'text-anchor':'end'});t.textContent='$'+Math.round(v);});
         series.forEach(s=>add('polyline',{points:s.values.map((v,i)=>x(i)+','+y(v)).join(' '),fill:'none',stroke:s.color,'stroke-width':s.width,'stroke-linecap':'round','stroke-linejoin':'round'}));
-        const marks=[['Mar 2021',0],['2022',10],['2023',22],['2024',34],['2025',46],['2026',58],['Oct 2026',68]];
+        const marks=[['2021',0],['2022',11],['2023',23],['2024',35],['2025',47],['2026',59]];
         marks.forEach(([label,i])=>{if(i>=growth.length || (W<550 && ![0,34,68].includes(i)))return;const t=add('text',{x:x(i),y:H-7,'text-anchor':i===0?'start':i===68?'end':'middle'});t.textContent=label;});
         const guide=add('line',{y1:T,y2:H-B,stroke:'currentColor','stroke-dasharray':'4 4',opacity:0});
         const dot=add('circle',{r:4.5,fill:series[0].color,stroke:'currentColor','stroke-width':1,opacity:0});
